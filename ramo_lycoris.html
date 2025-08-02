@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lycoris Completo para Mary</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #111;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .message-container {
+            position: fixed;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 10px;
+            border-radius: 10px;
+            backdrop-filter: blur(3px);
+        }
+
+        .japanese-text {
+            color: #ffcdd2;
+            font-size: 1.8em;
+            text-shadow: 0 0 10px #d81b60;
+            margin-bottom: 5px;
+        }
+
+        .normal-text {
+            color: #ffebee;
+            font-size: 1.2em;
+            text-shadow: 0 0 5px #d81b60;
+        }
+
+        .garden {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .lycoris {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            transform-origin: bottom center;
+            animation: 
+                sway 6s ease-in-out infinite,
+                breathe 5s ease-in-out infinite;
+        }
+
+        .petal {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            clip-path: path('M40 0 Q55 20 50 55 Q40 80 25 55 Q20 20 40 0');
+            transform-origin: center 55px;
+            background: linear-gradient(to bottom, #ffebee, #ffffff);
+            filter: drop-shadow(0 0 4px #ffffff);
+            transition: all 0.4s ease;
+        }
+
+        .lycoris.active .petal {
+            background: linear-gradient(to bottom, #d81b60, #ff1744);
+            filter: drop-shadow(0 0 6px #d81b60);
+        }
+
+        .flower-center {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #ffeb3b;
+            border-radius: 50%;
+            top: 34px;
+            left: 34px;
+            z-index: 2;
+            box-shadow: 0 0 8px #ff9800;
+        }
+
+        .stem {
+            position: absolute;
+            width: 2px;
+            height: 120px;
+            background: linear-gradient(to bottom, #2e7d32, #1b5e20);
+            top: 80px;
+            left: 39px;
+            z-index: -1;
+            animation: stem-sway 8s ease-in-out infinite;
+        }
+
+        .raindrop {
+            position: absolute;
+            width: 1px;
+            height: 15px;
+            background: linear-gradient(to bottom, transparent, #7ad1ff);
+            animation: falling linear infinite;
+            z-index: 5;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 16px;
+            color: #ff4081;
+            animation: float-up 4s linear forwards;
+            z-index: 1;
+        }
+
+        .music-control {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 10px;
+            border-radius: 50%;
+            z-index: 100;
+            cursor: pointer;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(0.9); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes stem-sway {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+
+        @keyframes falling {
+            to { transform: translateY(100vh); }
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-100px) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="message-container">
+        <div class="japanese-text">永遠の友情の証</div>
+        <div class="normal-text">Mary (メアリー)</div>
+    </div>
+    
+    <div class="garden" id="garden"></div>
+
+    <div class="music-control" id="musicControl">🎵</div>
+
+    <audio id="bgMusic" loop>
+        <source src="unravel.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Configuración optimizada
+        const garden = document.getElementById('garden');
+        const flowerCount = 25; // Balance entre rendimiento y efecto visual
+        const music = document.getElementById('bgMusic');
+        const musicControl = document.getElementById('musicControl');
+        
+        // Control de música
+        musicControl.addEventListener('click', () => {
+            music.paused ? music.play() : music.pause();
+            musicControl.textContent = music.paused ? '🎵' : '🔊';
+        });
+        music.volume = 0.3;
+
+        // Crear flores con DocumentFragment para mejor rendimiento
+        function createFlowers() {
+            const fragment = document.createDocumentFragment();
+            
+            for (let i = 0; i < flowerCount; i++) {
+                const flower = document.createElement('div');
+                flower.className = 'lycoris';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 15 + Math.random() * 35;
+                const x = 50 + Math.cos(angle) * distance;
+                const y = 40 + Math.sin(angle) * distance;
+                const scale = 0.7 + Math.random() * 0.6;
+                
+                flower.style.left = `${x}vw`;
+                flower.style.top = `${y}vh`;
+                flower.style.transform = `scale(${scale})`;
+                flower.style.animationDelay = `${Math.random() * 3}s`;
+                
+                // Pétalos (6 por flor)
+                for (let j = 0; j < 6; j++) {
+                    const petal = document.createElement('div');
+                    petal.className = 'petal';
+                    petal.style.transform = `rotate(${j * 60}deg)`;
+                    flower.appendChild(petal);
+                }
+                
+                flower.innerHTML += `
+                    <div class="flower-center"></div>
+                    <div class="stem"></div>
+                `;
+                
+                // Interacción al clic
+                flower.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                    createHearts(this);
+                });
+                
+                fragment.appendChild(flower);
+            }
+            
+            garden.appendChild(fragment);
+        }
+
+        // Crear lluvia (optimizada)
+        function createRain() {
+            const raindrop = document.createElement('div');
+            raindrop.className = 'raindrop';
+            raindrop.style.left = `${Math.random() * 100}vw`;
+            raindrop.style.animationDuration = `${0.5 + Math.random()}s`;
+            raindrop.style.opacity = 0.6;
+            garden.appendChild(raindrop);
+            
+            setTimeout(() => raindrop.remove(), 2000);
+        }
+
+        // Corazones al hacer clic (optimizado)
+        function createHearts(flower) {
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.innerHTML = '❤️';
+                    heart.style.left = `${Math.random() * 60 + 10}px`;
+                    heart.style.top = `${Math.random() * 60 + 10}px`;
+                    
+                    const rect = flower.getBoundingClientRect();
+                    heart.style.left = `${rect.left + rect.width/2}px`;
+                    heart.style.top = `${rect.top}px`;
+                    
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), 4000);
+                }, i * 200);
+            }
+        }
+
+        // Inicialización
+        window.onload = () => {
+            createFlowers();
+            
+            // Lluvia cada 50ms (menos intensa que antes)
+            setInterval(createRain, 50);
+            
+            // Activar música al primer clic
+            document.body.addEventListener('click', function init() {
+                music.play().catch(e => {});
+                document.body.removeEventListener('click', init);
+            }, { once: true });
+        };
+    </script>
+</body>
+</html>
